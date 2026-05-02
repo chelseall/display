@@ -1,0 +1,1360 @@
+<!DOCTYPE html><html lang="en"><head>
+
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FIDE World Team Rapid &amp; Blitz 2026 — Live Match System</title>
+  <!-- SheetJS for Excel import -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap');
+
+    :root {
+      --bg:        #e8e8e8;
+      --bg-deep:   #ddd;
+      --card:      #ffffff;
+      --card-hi:   #f8f8f8;
+      --border:    #d0d0d0;
+      --border-hi: #bbb;
+      --text:      #1a2560;
+      --dim:       #888;
+      --mid:       #444;
+      --pink:      #1a2560;
+      --purple:    #1a2560;
+      --orange:    #1a2560;
+      --gold:      #1a2560;
+      --green:     #27ae60;
+      --grad:      linear-gradient(135deg,#1a2560 0%,#2a3a80 100%);
+      --grad-warm: linear-gradient(135deg,#1a2560 0%,#2a3a80 100%);
+      --r:  3px;
+      --rs: 3px;
+      --shadow: 0 2px 12px rgba(0,0,0,0.1);
+    }
+
+    html, body { min-height:100vh; background:var(--bg); color:var(--text);
+      font-family:'Barlow',sans-serif; overflow-x:hidden; }
+
+    #app { min-height:100vh; }
+    .hidden { display:none !important; }
+
+    /* ── BUTTONS ── */
+    .btn { display:inline-flex; align-items:center; justify-content:center;
+      padding:10px 20px; border-radius:var(--rs); border:none;
+      cursor:pointer; font-size:14px; font-weight:700; font-family:'Barlow Condensed',sans-serif;
+      letter-spacing:0.06em; text-transform:uppercase; transition:all .15s; gap:6px; text-decoration:none; }
+    .btn-primary { background:#1a2560; color:#fff; border:2px solid #1a2560; }
+    .btn-primary:hover { background:#243070; }
+    .btn-ghost   { background:#fff; color:#1a2560; border:2px solid #1a2560; }
+    .btn-ghost:hover { background:#f4f4f4; }
+    .btn-danger  { background:#fdecea; color:#c0392b; border:2px solid #e8c0bb; }
+    .btn-danger:hover { background:#f8d7d3; }
+    .btn-success { background:#eaf7ec; color:#1a6b2a; border:2px solid #b8dfc0; }
+    .btn-success:hover { background:#d4f0d8; }
+    .btn-sm  { padding:6px 14px; font-size:12px; }
+    .btn-lg  { padding:14px 30px; font-size:16px; }
+
+    input, select {
+      background:#fff; border:1px solid var(--border);
+      border-radius:var(--rs); color:var(--text); padding:10px 12px;
+      font-size:14px; width:100%; outline:none; transition:border-color .2s;
+      font-family:'Barlow',sans-serif; }
+    input:focus, select:focus { border-color:#1a2560; }
+    input::placeholder { color:#bbb; }
+    select option { background:#fff; color:#1a2560; }
+    label { font-size:11px; color:var(--dim); font-weight:700; margin-bottom:4px;
+      display:block; letter-spacing:.8px; text-transform:uppercase; }
+
+    /* ── HEADER ── */
+    .pg-header { display:flex; align-items:center; justify-content:flex-end;
+      padding:10px 24px; background:#fff; border-bottom:3px solid #1a2560;
+      position:sticky; top:0; z-index:50; box-shadow:0 2px 8px rgba(0,0,0,0.08); }
+    .fide-logo-img { height: 40px; width: auto; object-fit: contain; vertical-align: middle; }
+  .disp-logo-img { height: 48px; width: auto; object-fit: contain; }
+  .pg-logo { display:flex; align-items:center; gap:10px; text-decoration:none; }
+.pg-logo-text { font-size:12px; font-weight:700; line-height:1.35; color:#1a2560; }
+    .pg-logo-text em { font-style:normal; color:#1a2560; }
+    .pg-nav { display:flex; gap:8px; align-items:center; }
+
+    /* ── HOME ── */
+    .home-hero { padding:48px 24px 32px; text-align:center; background:#fff; border-bottom:1px solid var(--border); }
+    .home-hero h1 { font-size:clamp(26px,4vw,40px); font-weight:900; line-height:1.15; margin-bottom:10px;
+      font-family:'Barlow Condensed',sans-serif; letter-spacing:0.02em; color:#1a2560; }
+    .home-hero h1 span { color:#1a2560; }
+    .home-hero .sub { color:var(--dim); font-size:15px; margin-bottom:20px; }
+    .badge-pill { display:inline-flex; align-items:center; gap:8px; background:#f4f4f4;
+      border:1px solid var(--border); border-radius:3px; padding:8px 20px; font-size:13px; margin-bottom:36px; color:#1a2560; }
+    .badge-pill .dot { width:8px; height:8px; border-radius:50%; background:#27ae60; animation:pulse 2s infinite; }
+    .home-actions { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-bottom:48px; position:relative; z-index:1; }
+    .section-title { font-size:13px; font-weight:700; color:#888; text-transform:uppercase;
+      letter-spacing:1.5px; margin-bottom:16px; padding:16px 24px 0; }
+    .matches-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr));
+      gap:14px; padding:0 24px 48px; max-width:1200px; margin:0 auto; }
+    .m-card { background:#fff; border:1px solid var(--border); border-radius:var(--r);
+      padding:16px; display:flex; flex-direction:column; gap:10px; transition:border-color .2s,box-shadow .15s;
+      box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+    .m-card:hover { border-color:#1a2560; box-shadow:0 4px 16px rgba(26,37,96,0.12); }
+    .m-card-top { display:flex; justify-content:space-between; align-items:center; }
+    .m-label  { font-size:11px; font-weight:700; color:var(--dim); letter-spacing:.8px; }
+    .m-table  { font-size:11px; background:#1a2560; color:#fff; padding:3px 10px; border-radius:3px; font-weight:700; font-family:'Barlow Condensed',sans-serif; letter-spacing:0.08em; }
+    .m-teams  { font-size:15px; font-weight:700; line-height:1.4; }
+    .m-teams .vs { color:var(--dim); font-size:11px; margin:0 4px; }
+    .m-score-row { display:flex; align-items:center; justify-content:center; gap:8px; }
+    .m-score { font-size:28px; font-weight:900; font-family:'Barlow Condensed',sans-serif; color:#1a2560; }
+    .m-score.lead { color:#1a2560; }
+    .m-score-sep { color:var(--dim); font-size:18px; }
+    .m-no-data { font-size:12px; color:var(--dim); text-align:center; padding:4px 0; }
+    .m-actions { display:flex; gap:8px; }
+    .m-actions .btn { flex:1; font-size:12px; padding:8px 10px; }
+
+    /* ── ADMIN ── */
+    .admin-wrap { max-width:920px; margin:0 auto; padding:24px; }
+    .admin-title { font-size:22px; font-weight:800; margin-bottom:20px; display:flex; align-items:center; gap:10px; }
+    .admin-bar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+    .admin-note { font-size:12px; color:var(--dim); margin-bottom:24px; background:#f4f4f4;
+      border:1px solid var(--border); border-left:3px solid #1a2560; border-radius:var(--rs); padding:12px 16px; line-height:1.6; }
+
+    .ed-block { background:#fff; border:1px solid var(--border); border-radius:var(--r); margin-bottom:12px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+    .ed-head  { display:flex; align-items:center; justify-content:space-between;
+      padding:14px 18px; cursor:pointer; user-select:none; transition:background .15s; background:#f8f8f8; }
+    .ed-head:hover { background:#f0f0f0; }
+    .ed-head h3 { font-size:14px; font-weight:700; display:flex; align-items:center; gap:10px; }
+    .ed-preview { font-size:12px; color:var(--dim); font-weight:400; }
+    .ed-chevron { font-size:11px; transition:transform .2s; }
+    .ed-head.open .ed-chevron { transform:rotate(180deg); }
+    .ed-body { padding:0 18px 18px; border-top:1px solid var(--border); }
+
+    .fg  { display:flex; flex-direction:column; gap:4px; }
+    .fr  { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+    .fr3 { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:10px; margin-bottom:10px; }
+    .fr4 { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:12px; margin-bottom:12px; }
+
+    .boards-hdr { font-size:11px; font-weight:700; color:var(--dim); text-transform:uppercase;
+      letter-spacing:1px; margin:16px 0 10px; }
+    .bd-row { background:#f8f8f8; border:1px solid #e8e8e8; border-radius:var(--rs); padding:12px; margin-bottom:8px; }
+    .bd-row-hdr { font-size:11px; font-weight:700; color:#1a2560; margin-bottom:10px; letter-spacing:0.08em; text-transform:uppercase; }
+    .bd-player-hdr { font-size:10px; color:var(--dim); font-weight:600; text-transform:uppercase;
+      letter-spacing:.8px; padding:4px 0 6px; border-bottom:1px solid var(--border); margin-bottom:8px; }
+    .ed-links { display:flex; gap:8px; margin-top:14px; padding-top:14px; border-top:1px solid var(--border); flex-wrap:wrap; }
+
+    /* ── INPUT SCREEN ── */
+    .input-wrap { max-width:580px; margin:0 auto; padding:14px 14px 48px; }
+    .match-hdr-card { background:#fff; border:1px solid var(--border); border-bottom:3px solid #1a2560; border-radius:var(--r);
+      padding:14px 16px; margin-bottom:12px; text-align:center; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+    .match-hdr-label { font-size:11px; color:var(--dim); letter-spacing:1px; margin-bottom:6px; text-transform:uppercase; }
+    .match-hdr-vs { display:flex; align-items:center; justify-content:center; gap:10px; font-size:17px; font-weight:800; }
+    .vs-pill { background:#1a2560; color:#fff; border-radius:3px; font-size:10px; padding:3px 10px; font-weight:700; font-family:'Barlow Condensed',sans-serif; }
+
+    .score-bar { background:#fff; border:1px solid var(--border); border-radius:var(--r);
+      padding:14px 20px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-around;
+      box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+    .sc-team { text-align:center; }
+    .sc-name { font-size:11px; color:var(--dim); margin-bottom:4px; }
+    .sc-num  { font-size:38px; font-weight:900; line-height:1; font-family:'Barlow Condensed',sans-serif; color:#1a2560; }
+    .sc-num.lead { color:#1a2560; font-size:46px; text-shadow:none; }
+    .sc-sep  { font-size:22px; color:var(--dim); font-weight:300; }
+
+    .board-card { background:#fff; border:1px solid var(--border); border-radius:var(--r);
+      padding:14px; margin-bottom:12px; transition:border-color .3s; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+    .board-card.result-flash { animation:flash .5s ease; }
+    @keyframes flash { 0%{background:rgba(233,30,140,.22);} 100%{background:var(--card);} }
+    .bc-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+    .bc-badge { background:#1a2560; color:#fff; border-radius:3px; font-size:11px; font-weight:700;
+      padding:4px 12px; font-family:'Barlow Condensed',sans-serif; letter-spacing:0.08em; }
+    .bc-result-show { font-size:20px; font-weight:900; }
+    .bc-result-show.set  { color:var(--gold); }
+    .bc-result-show.none { color:var(--dim); }
+    .bc-players { display:grid; grid-template-columns:1fr 36px 1fr; align-items:center; gap:8px; margin-bottom:12px; }
+    .bc-player .ptitle { font-size:10px; font-weight:700; color:#1a2560; background:rgba(26,37,96,.08);
+      border-radius:3px; padding:1px 5px; display:inline-block; margin-bottom:3px; }
+    .bc-player .pname  { font-size:15px; font-weight:700; }
+    .bc-player .pmeta  { font-size:11px; color:var(--dim); margin-top:2px; }
+    .bc-player.right { text-align:right; }
+    .bc-piece { text-align:center; font-size:22px; }
+    .res-btns { display:flex; gap:8px; }
+    .res-btn { flex:1; padding:12px 6px; border-radius:var(--rs); border:2px solid #d0d0d0;
+      background:#fff; color:#1a2560; cursor:pointer; font-size:13px; font-weight:700;
+      font-family:'Barlow Condensed',sans-serif; letter-spacing:0.04em; transition:all .18s; text-align:center; }
+    .res-btn:hover { border-color:#1a2560; background:#f4f4f8; }
+    .res-btn .rv { font-size:20px; font-weight:900; display:block; }
+    .res-btn .rl { font-size:10px; color:rgba(255,255,255,.6); display:block; margin-top:2px; }
+    .res-btn.on-win  { background:#1a2560; color:#fff; border-color:#1a2560; }
+    .res-btn.on-draw { background:#2a5c80; color:#fff; border-color:#2a5c80; }
+    .res-btn.on-loss { background:#1a2560; color:#fff; border-color:#1a2560; }
+    .bc-clear { text-align:center; margin-top:8px; }
+
+    /* ── DISPLAY SCREEN (TV) — Pairing Slip Style ── */
+    .disp-screen {
+      display:flex; flex-direction:column; min-height:100vh;
+      background:#e8e8e8; overflow:hidden; position:relative;
+    }
+    .disp-screen .glow-tr, .disp-screen .glow-bl { display:none; }
+
+    /* Tournament banner */
+    .disp-banner {
+      display:flex; align-items:center; justify-content:space-between; gap:14px;
+      padding:14px 24px; background:#fff; border-bottom:3px solid #1a2560;
+      position:relative; z-index:1; box-shadow:0 2px 8px rgba(0,0,0,0.08);
+    }
+    .disp-banner-center { display:flex; align-items:center; gap:14px; flex:1; justify-content:center; }
+.disp-banner-text { text-align:center; }
+    .disp-banner-title { font-size:clamp(11px,1.5vw,14px); font-weight:800; letter-spacing:.5px; color:#1a2560; }
+    .disp-banner-sub   { font-size:clamp(10px,1.2vw,12px); color:#888; margin-top:2px; }
+    .disp-back { flex-shrink:0; opacity:0; transition:opacity .2s; }
+    .disp-banner:hover .disp-back { opacity:1; }
+
+    /* Big score header */
+    .disp-score-header {
+      position:relative; z-index:1;
+      padding:20px 32px 16px;
+      background:#fff;
+      margin:16px;
+      border:1px solid #d0d0d0;
+      border-radius:3px;
+      box-shadow:0 2px 12px rgba(0,0,0,0.08);
+      border-top:3px solid #1a2560;
+    }
+    .disp-score-header::after {
+      content:''; display:block; height:2px; margin-top:16px;
+      background:#e0e0e0;
+    }
+
+    .disp-matchinfo {
+      display:flex; gap:0; justify-content:center; margin-bottom:14px;
+      text-align:center; border: 1px solid #e0e0e0; border-radius:3px;
+      overflow:hidden; align-self:center; width: fit-content; margin-left:auto; margin-right:auto;
+    }
+    .disp-meta-item {
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      padding: 8px 28px; border-right:1px solid #e0e0e0; gap:2px;
+    }
+    .disp-meta-item:last-child { border-right:none; }
+    .disp-meta-label {
+      font-size:clamp(8px,1vw,10px); font-weight:700; letter-spacing:0.15em;
+      text-transform:uppercase; color:#bbb;
+    }
+    .disp-meta-num {
+      font-family:'Barlow Condensed',sans-serif; font-weight:900;
+      font-size:clamp(18px,3vw,28px); color:#1a2560; line-height:1;
+    }
+    .disp-meta-dot { display:none; }
+
+    .disp-teams-row {
+      display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:16px;
+    }
+    .disp-team-block { }
+    .disp-team-block.right { text-align:right; }
+    .disp-team-seed { font-size:clamp(11px,1.2vw,13px); color:var(--dim); font-weight:700;
+      text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; }
+    .disp-team-name { font-size:clamp(18px,3vw,32px); font-weight:900; line-height:1.15; font-family:'Barlow Condensed',sans-serif; text-transform:uppercase; letter-spacing:0.02em; color:#1a2560; }
+    .disp-score-box { text-align:center; }
+    .disp-score-nums { display:flex; align-items:center; justify-content:center; gap:10px; }
+    .disp-score-a, .disp-score-b { font-size:clamp(40px,7vw,72px); font-weight:900; line-height:1; min-width:70px; text-align:center; font-family:'Barlow Condensed',sans-serif; color:#1a2560; }
+    .disp-score-a.lead { color:#1a2560; text-shadow:none; }
+    .disp-score-b.lead { color:#1a2560; text-shadow:none; }
+    .disp-score-colon { font-size:clamp(28px,4vw,48px); color:var(--dim); font-weight:300; }
+
+    /* Board table */
+    .disp-slip {
+      flex:1; position:relative; z-index:1;
+      padding:0 16px 24px;
+      display:flex; flex-direction:column; gap:0;
+    }
+
+
+
+    .slip-row {
+      display:grid;
+      grid-template-columns: var(--slip-cols, 1fr 100px 1fr);
+      align-items:center; gap:0;
+      padding:12px 12px;
+      border-bottom:1px solid #e8e8e8;
+      background:#fff;
+      transition:background .3s;
+    }
+    .slip-row:last-child { border-bottom:none; }
+    .slip-row.has-result { background:#fafafa; }
+    .slip-row:hover { background:#f4f4f8; }
+
+    .slip-bd   { font-size:clamp(14px,1.8vw,22px); font-weight:700; color:#aaa;
+      font-family:'Barlow Condensed',sans-serif; text-align:center; justify-self:center; align-self:center; }
+    .slip-title {
+      font-size:clamp(12px,1.5vw,17px); font-weight:800; color:#1a2560;
+      background:rgba(26,37,96,.08); border-radius:3px; padding:3px 7px;
+      text-align:center; white-space:nowrap; align-self:center; justify-self:center;
+    }
+    .slip-title.empty { background:transparent; color:transparent; }
+    .slip-name  { font-size:clamp(14px,2vw,22px); font-weight:700; padding:0 6px;
+      font-family:'Barlow Condensed',sans-serif; letter-spacing:0.03em; text-transform:uppercase;
+      white-space:normal; word-break:break-word; line-height:1.2; color:#1a2560; }
+    .slip-name-b { padding-left:8px; }
+    .slip-rtg   { font-size:clamp(12px,1.5vw,16px); font-weight:700; color:var(--mid); text-align:right; }
+    .slip-rtg.zero { color:var(--dim); }
+
+    .slip-result-cell { text-align:center; padding:0 4px; }
+    .slip-result {
+      display:inline-block;
+      font-size:clamp(13px,2vw,20px); font-weight:900;
+      min-width:72px; text-align:center;
+      padding:4px 8px; border-radius:3px;
+      font-family:'Barlow Condensed',sans-serif;
+    }
+    .slip-result.pending { color:#ccc; font-size:clamp(10px,1.3vw,14px); letter-spacing:3px; }
+    .slip-result.win-a   { color:#1a2560; background:rgba(26,37,96,.08); }
+    .slip-result.win-b   { color:#1a2560; background:rgba(26,37,96,.08); }
+    .slip-result.draw    { color:#2a5c80; background:rgba(42,92,128,.1); }
+
+    /* Footer */
+    .disp-footer {
+      padding:12px 24px; background:#fff; border-top:1px solid #d0d0d0;
+      display:flex; align-items:center; justify-content:space-between;
+      font-size:clamp(10px,1.2vw,12px); color:#888; position:relative; z-index:1;
+    }
+    .live-badge { display:inline-flex; align-items:center; gap:6px; }
+    .live-dot   { width:7px; height:7px; border-radius:50%; background:#27ae60; animation:pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.35;} }
+
+    /* ── TOAST ── */
+    .toast { position:fixed; bottom:28px; left:50%; transform:translateX(-50%);
+      background:#1a2560; color:#fff; border-radius:var(--r);
+      padding:11px 22px; font-size:13px; font-weight:600; font-family:'Barlow Condensed',sans-serif;
+      letter-spacing:0.06em; z-index:9999; white-space:nowrap; animation:slideUp .28s ease;
+      box-shadow:0 4px 16px rgba(26,37,96,0.3); }
+    @keyframes slideUp { from{transform:translateX(-50%) translateY(16px);opacity:0;} to{transform:translateX(-50%) translateY(0);opacity:1;} }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:520px) {
+      .fr3,.fr4 { grid-template-columns:1fr 1fr; }
+      .fr  { grid-template-columns:1fr; }
+      .matches-grid { grid-template-columns:1fr; padding:0 14px 36px; }
+      .admin-wrap   { padding:14px; }
+    }
+    @media(orientation:landscape) and (max-height:520px) {
+      .input-wrap  { padding:8px 12px 20px; }
+      .board-card  { padding:10px; margin-bottom:8px; }
+      .score-bar   { padding:8px 16px; margin-bottom:8px; }
+      .sc-num      { font-size:28px; }
+    }
+  </style>
+</head>
+<body data-cc-id="cc-1" style="cursor: crosshair; background-color: rgba(0, 0, 0, 0);">
+<div id="app" style="display:none">
+    <div class="disp-screen">
+      <div class="glow-tr"></div>
+      <div class="glow-bl"></div>
+
+      <!-- Tournament banner -->
+      <div class="disp-banner">
+        <div class="disp-back">
+          <button class="btn btn-ghost btn-sm" onclick="goSoft('home')">← Back</button>
+        </div>
+        <div class="disp-banner-center">
+          <div class="disp-banner-text">
+            
+          </div>
+        </div>
+        <div style="flex-shrink:0;width:70px"></div>
+      </div>
+
+      <!-- Score header -->
+      <div class="disp-score-header">
+        <div class="disp-matchinfo">
+          <div class="disp-meta-item"><div class="disp-meta-label">Match</div><div class="disp-meta-num">1</div></div>
+          <div class="disp-meta-item"><div class="disp-meta-label">Table</div><div class="disp-meta-num">1</div></div>
+        </div>
+        <div class="disp-teams-row">
+          <div class="disp-team-block">
+            
+            <div class="disp-team-name">Team A</div>
+          </div>
+          <div class="disp-score-box">
+            <div class="disp-score-nums">
+              <div class="disp-score-a">0</div>
+              <div class="disp-score-colon">:</div>
+              <div class="disp-score-b">0</div>
+            </div>
+          </div>
+          <div class="disp-team-block right">
+            
+            <div class="disp-team-name">Team B</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pairing slip board table -->
+      <div class="disp-slip">
+        <div class="slip-row" id="sr0">
+      <div class="slip-title empty">–</div>
+      <div class="slip-name">Board 1 White</div>
+      <div class="slip-rtg zero"></div>
+      <div class="slip-result-cell">
+        <span class="slip-result pending">· · ·</span>
+      </div>
+      <div class="slip-title empty">–</div>
+      <div class="slip-name slip-name-b">Board 1 Black</div>
+      <div class="slip-rtg zero"></div>
+    </div><div class="slip-row" id="sr1">
+      <div class="slip-title empty">–</div>
+      <div class="slip-name">Board 2 White</div>
+      <div class="slip-rtg zero"></div>
+      <div class="slip-result-cell">
+        <span class="slip-result pending">· · ·</span>
+      </div>
+      <div class="slip-title empty">–</div>
+      <div class="slip-name slip-name-b">Board 2 Black</div>
+      <div class="slip-rtg zero"></div>
+    </div><div class="slip-row" id="sr2">
+      <div class="slip-title empty">–</div>
+      <div class="slip-name">Board 3 White</div>
+      <div class="slip-rtg zero"></div>
+      <div class="slip-result-cell">
+        <span class="slip-result pending">· · ·</span>
+      </div>
+      <div class="slip-title empty">–</div>
+      <div class="slip-name slip-name-b">Board 3 Black</div>
+      <div class="slip-rtg zero"></div>
+    </div><div class="slip-row" id="sr3">
+      <div class="slip-title empty">–</div>
+      <div class="slip-name">Board 4 White</div>
+      <div class="slip-rtg zero"></div>
+      <div class="slip-result-cell">
+        <span class="slip-result pending">· · ·</span>
+      </div>
+      <div class="slip-title empty">–</div>
+      <div class="slip-name slip-name-b">Board 4 Black</div>
+      <div class="slip-rtg zero"></div>
+    </div>
+      </div>
+
+      <div class="disp-footer">
+        <span class="live-badge"><span class="live-dot"></span>&nbsp;Live</span>
+        <span id="disp-clock">11:50 AM</span>
+        <span>FIDE · Hong Kong 2026</span>
+      </div>
+    </div></div>
+<script>
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   CHESS KING ICON
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const KING = ``;
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   DATA MODEL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const KEY  = 'fide_wrbt26';
+const PING = 'fide_wrbt26_ping';
+
+function getState() {
+  try { const d = localStorage.getItem(KEY); return d ? JSON.parse(d) : seed(); }
+  catch(e) { return seed(); }
+}
+function setState(s) {
+  localStorage.setItem(KEY, JSON.stringify(s));
+  localStorage.setItem(PING, Date.now().toString());
+}
+function seed() {
+  return { event:'FIDE World Team Rapid and Blitz Chess Championships 2026',
+    location:'Hong Kong', dates:'16 – 22 June 2026',
+    displayOpts: { showTitle:true, showRating:true, showFed:false },
+    matches: Array.from({length:21}, (_,i) => blankMatch(i+1)) };
+}
+function getDisplayOpts() {
+  const s = getState();
+  return Object.assign({ showTitle:true, showRating:true, showFed:false }, s.displayOpts||{});
+}
+function setDisplayOpt(key, val) {
+  const s = getState();
+  if (!s.displayOpts) s.displayOpts = { showTitle:true, showRating:true, showFed:false };
+  s.displayOpts[key] = val;
+  setState(s);
+  toast('Display option updated');
+}
+function blankMatch(id) {
+  return { id, matchNumber:id, tableNumber:id,
+    teamA:{ name:'', fed:'', seed:'' }, teamB:{ name:'', fed:'', seed:'' },
+    numBoards:4, boards:Array.from({length:4},(_,i)=>blankBoard(i+1)) };
+}
+function blankBoard(n) {
+  return { boardNum:n,
+    playerA:{ name:'', rating:'', fed:'', title:'', color:'' },
+    playerB:{ name:'', rating:'', fed:'', title:'', color:'' },
+    result:null };
+}
+function ensureBoards(m) {
+  while (m.boards.length < m.numBoards) m.boards.push(blankBoard(m.boards.length+1));
+  m.boards = m.boards.slice(0, m.numBoards);
+  m.boards.forEach((b,i) => b.boardNum = i+1);
+}
+function calcScore(m) {
+  let a=0, b=0;
+  for (const bd of m.boards) {
+    if      (bd.result==='1-0') { a+=1; }
+    else if (bd.result==='0-1') { b+=1; }
+    else if (bd.result==='1/2') { a+=.5; b+=.5; }
+  }
+  return { a, b };
+}
+function fmt(n) { return n%1===0 ? String(n) : Math.floor(n)+'½'; }
+function resLabel(r) {
+  if (!r)         return '—';
+  if (r==='1-0')  return '1–0';
+  if (r==='0-1')  return '0–1';
+  if (r==='1/2')  return '½–½';
+  return '—';
+}
+function resCSS(r) {
+  if (!r)        return 'pending';
+  if (r==='1-0') return 'win-a';
+  if (r==='0-1') return 'win-b';
+  return 'draw';
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   ROUTING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function params() {
+  const p = new URLSearchParams(location.search);
+  return { screen:p.get('s')||'home', mid:parseInt(p.get('m')||'1') };
+}
+function go(s,m) {
+  const u=new URL(location.href); u.searchParams.set('s',s);
+  if (m!=null) u.searchParams.set('m',m); else u.searchParams.delete('m');
+  location.href=u.toString();
+}
+function goSoft(s,m) {
+  const u=new URL(location.href); u.searchParams.set('s',s);
+  if (m!=null) u.searchParams.set('m',m); else u.searchParams.delete('m');
+  history.pushState({}, '', u.toString()); init();
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   TOAST
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function toast(msg,ms=2200) {
+  document.querySelector('.toast')?.remove();
+  const el=document.createElement('div'); el.className='toast'; el.textContent=msg;
+  document.body.appendChild(el); setTimeout(()=>el.remove(),ms);
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   HEADER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function header(nav='') {
+  return `<header class="pg-header">
+    
+    <nav class="pg-nav">${nav}</nav>
+  </header>`;
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   HOME
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function renderHome() {
+  const s=getState();
+  const cards=s.matches.map(m=>{
+    const {a,b}=calcScore(m);
+    const tA=m.teamA.name||`Match ${m.id} — A`;
+    const tB=m.teamB.name||`Match ${m.id} — B`;
+    const hasData=m.teamA.name||m.teamB.name;
+    return `<div class="m-card">
+      <div class="m-card-top">
+        <span class="m-label">Match ${m.matchNumber}</span>
+        <span class="m-table">Table ${m.tableNumber}</span>
+      </div>
+      <div class="m-teams">${esc(tA)} <span class="vs">vs</span> ${esc(tB)}</div>
+      ${hasData
+        ?`<div class="m-score-row">
+            <span class="m-score${a>b?' lead':''}">${fmt(a)}</span>
+            <span class="m-score-sep">–</span>
+            <span class="m-score${b>a?' lead':''}">${fmt(b)}</span>
+          </div>`
+        :`<div class="m-no-data">Not yet configured</div>`}
+      <div class="m-actions">
+        <button class="btn btn-ghost btn-sm" onclick="go('input',${m.id})">Input</button>
+        <button class="btn btn-primary btn-sm" onclick="go('display',${m.id})">Display</button>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('app').innerHTML=`
+    ${header(`<button class="btn btn-primary btn-sm" onclick="go('admin')">Admin</button>`)}
+    <div class="home-hero">
+      <h1>Live Match <span>Control System</span></h1>
+      <p class="sub">FIDE World Team Rapid &amp; Blitz Chess Championships 2026 · Hong Kong</p>
+      <div class="badge-pill"><span class="dot"></span>16 – 22 June 2026</div>
+      <div class="home-actions">
+        <button class="btn btn-primary btn-lg" onclick="go('admin')">Admin Setup</button>
+        <button class="btn btn-ghost btn-lg" onclick="document.querySelector('.matches-grid').scrollIntoView({behavior:'smooth'})">View All Matches ↓</button>
+      </div>
+    </div>
+    <div class="section-title">21 Matches</div>
+    <div class="matches-grid">${cards}</div>`;
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   ADMIN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const TITLES = ['','GM','WGM','IM','WIM','FM','WFM','CM','WCM','NM'];
+function titleSelect(val, fn) {
+  return `<select onchange="${fn}(this.value)" style="padding:7px 8px;font-size:13px">
+    ${TITLES.map(t=>`<option value="${t}"${val===t?' selected':''}>${t||'—'}</option>`).join('')}
+  </select>`;
+}
+
+function renderAdmin() {
+  const s=getState();
+  const editors=s.matches.map(m=>{
+    const pv=(m.teamA.name||'—')+' vs '+(m.teamB.name||'—');
+    const bds=Array.from({length:m.numBoards},(_,i)=>{
+      const bd=m.boards[i]||blankBoard(i+1);
+      return `<div class="bd-row">
+        <div class="bd-row-hdr">Board ${i+1}</div>
+        <div class="bd-player-hdr">White (Player A — Team A)</div>
+        <div class="fr3">
+          <div class="fg"><label>Name</label>
+            <input value="${esc(bd.playerA.name)}" placeholder="Surname, Firstname"
+              onchange="updBoard(${m.id},${i},'playerA','name',this.value)"></div>
+          <div class="fg"><label>Title</label>
+            ${titleSelect(bd.playerA.title,`(v=>updBoard(${m.id},${i},'playerA','title',v))`)}
+          </div>
+          <div class="fg"><label>Rating</label>
+            <input value="${esc(bd.playerA.rating)}" placeholder="2750"
+              onchange="updBoard(${m.id},${i},'playerA','rating',this.value)"></div>
+          <div class="fg"><label>Fed.</label>
+            <input value="${esc(bd.playerA.fed)}" placeholder="RUS" maxlength="3" style="text-transform:uppercase"
+              onchange="updBoard(${m.id},${i},'playerA','fed',this.value.toUpperCase())"></div>
+        </div>
+        <div class="bd-player-hdr" style="margin-top:8px">Black (Player B — Team B)</div>
+        <div class="fr3">
+          <div class="fg"><label>Name</label>
+            <input value="${esc(bd.playerB.name)}" placeholder="Surname, Firstname"
+              onchange="updBoard(${m.id},${i},'playerB','name',this.value)"></div>
+          <div class="fg"><label>Title</label>
+            ${titleSelect(bd.playerB.title,`(v=>updBoard(${m.id},${i},'playerB','title',v))`)}
+          </div>
+          <div class="fg"><label>Rating</label>
+            <input value="${esc(bd.playerB.rating)}" placeholder="2700"
+              onchange="updBoard(${m.id},${i},'playerB','rating',this.value)"></div>
+          <div class="fg"><label>Fed.</label>
+            <input value="${esc(bd.playerB.fed)}" placeholder="USA" maxlength="3" style="text-transform:uppercase"
+              onchange="updBoard(${m.id},${i},'playerB','fed',this.value.toUpperCase())"></div>
+        </div>
+      </div>`;
+    }).join('');
+    return `<div class="ed-block" id="ed${m.id}">
+      <div class="ed-head" id="edh${m.id}" onclick="toggleEd(${m.id})">
+        <h3>Match ${m.matchNumber} <span class="ed-preview">${pv}</span></h3>
+        <span class="ed-chevron">▼</span>
+      </div>
+      <div class="ed-body hidden" id="edb${m.id}">
+        <div style="height:14px"></div>
+        <div class="fr4">
+          <div class="fg"><label>Match #</label>
+            <input type="number" value="${m.matchNumber}" min="1"
+              onchange="updMF(${m.id},'matchNumber',+this.value)"></div>
+          <div class="fg"><label>Table #</label>
+            <input type="number" value="${m.tableNumber}" min="1"
+              onchange="updMF(${m.id},'tableNumber',+this.value)"></div>
+          <div class="fg"><label>Boards</label>
+            <select onchange="updNumBoards(${m.id},+this.value)">
+              ${[2,3,4,5,6,7,8].map(n=>`<option value="${n}"${m.numBoards===n?' selected':''}>${n}</option>`).join('')}
+            </select></div>
+          <div></div>
+        </div>
+        <div class="fr">
+          <div class="fg"><label>Team A Name</label>
+            <input value="${esc(m.teamA.name)}" placeholder="e.g. WR Chess Team"
+              onchange="updTeam(${m.id},'A','name',this.value)"></div>
+          <div class="fg"><label>Team A Seeding #</label>
+            <input value="${esc(m.teamA.seed)}" placeholder="1"
+              onchange="updTeam(${m.id},'A','seed',this.value)"></div>
+        </div>
+        <div class="fr">
+          <div class="fg"><label>Team B Name</label>
+            <input value="${esc(m.teamB.name)}" placeholder="e.g. KazChess"
+              onchange="updTeam(${m.id},'B','name',this.value)"></div>
+          <div class="fg"><label>Team B Seeding #</label>
+            <input value="${esc(m.teamB.seed)}" placeholder="8"
+              onchange="updTeam(${m.id},'B','seed',this.value)"></div>
+        </div>
+        <div class="boards-hdr">Player Details</div>
+        ${bds}
+        <div class="ed-links">
+          <a href="?s=input&m=${m.id}" target="_blank" class="btn btn-ghost btn-sm">Input Screen</a>
+          <a href="?s=display&m=${m.id}" target="_blank" class="btn btn-primary btn-sm">Display Screen</a>
+          <button class="btn btn-danger btn-sm" onclick="clearResults(${m.id})">Clear Results</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('app').innerHTML=`
+    ${header(`<button class="btn btn-ghost btn-sm" onclick="goSoft('home')">← Home</button>`)}
+    <div class="admin-wrap">
+      <div class="admin-title">Admin Setup</div>
+      <div class="admin-bar">
+        <button class="btn btn-success btn-sm" onclick="document.getElementById('xlsxFile').click()">↑ Import Excel</button>
+        <input type="file" id="xlsxFile" accept=".xlsx,.xls" style="display:none" onchange="importExcel(event)">
+        <button class="btn btn-ghost btn-sm" onclick="exportJSON()">Export JSON</button>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('jsonFile').click()">Import JSON</button>
+        <input type="file" id="jsonFile" accept=".json" style="display:none" onchange="importJSON(event)">
+        <button class="btn btn-danger btn-sm" onclick="resetAll()">Reset All</button>
+      </div>
+
+      <!-- Round Loader -->
+      <div class="admin-note" style="padding:16px; margin-bottom:16px;">
+        <div style="font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:15px; letter-spacing:0.08em; text-transform:uppercase; color:#1a2560; margin-bottom:12px;">
+          Load Round from chess-results.com
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 80px; gap:12px; margin-bottom:12px;">
+          <div class="fg">
+            <label>Excel Download URL</label>
+            <input id="cr-url" placeholder="https://chess-results.com/tnr1390086.aspx?lan=1&zeilen=0&art=3&rd=1&turdet=YES&flag=30&prt=4&excel=2010" style="font-size:13px;">
+          </div>
+          <div class="fg">
+            <label>Round</label>
+            <input id="cr-round" type="number" value="1" min="1" max="20" style="font-size:13px;">
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
+          <button class="btn btn-primary btn-sm" onclick="loadRound()">⟳ Load Round</button>
+          <button class="btn btn-primary btn-sm" onclick="startCRSync()">▶ Auto-Sync (60s)</button>
+          <button class="btn btn-danger btn-sm" onclick="stopCRSync()">■ Stop</button>
+          <span id="cr-status" style="font-size:12px; color:#888; margin-left:4px;"></span>
+        </div>
+        <div style="font-size:11px; color:#888; line-height:1.6;">
+          Paste the Excel download URL for any round. Change the <strong>Round</strong> number and click <strong>Load Round</strong> to switch rounds — old results are cleared automatically.
+        </div>
+      </div>
+
+      <!-- Display Options -->
+      <div class="admin-note" style="margin-bottom:16px; padding:16px;">
+        <div style="font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:15px; letter-spacing:0.08em; text-transform:uppercase; color:#1a2560; margin-bottom:12px;">
+          Display Screen Options
+        </div>
+        <div style="display:flex; gap:24px; flex-wrap:wrap; align-items:center;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; text-transform:none; font-size:14px; color:#1a2560; font-weight:600; letter-spacing:0;">
+            <input type="checkbox" id="opt-title" onchange="setDisplayOpt('showTitle',this.checked)" style="width:16px;height:16px;cursor:pointer;">
+            Show player titles (GM, IM…)
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; text-transform:none; font-size:14px; color:#1a2560; font-weight:600; letter-spacing:0;">
+            <input type="checkbox" id="opt-rating" onchange="setDisplayOpt('showRating',this.checked)" style="width:16px;height:16px;cursor:pointer;">
+            Show ratings
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; text-transform:none; font-size:14px; color:#1a2560; font-weight:600; letter-spacing:0;">
+            <input type="checkbox" id="opt-fed" onchange="setDisplayOpt('showFed',this.checked)" style="width:16px;height:16px;cursor:pointer;">
+            Show federation
+          </label>
+        </div>
+      </div>
+      ${editors}
+    </div>`;
+  // Init display option checkboxes
+  const opts = getDisplayOpts();
+  const ot = document.getElementById('opt-title');   if (ot) ot.checked = opts.showTitle;
+  const or_ = document.getElementById('opt-rating');  if (or_) or_.checked = opts.showRating;
+  const of_ = document.getElementById('opt-fed');     if (of_) of_.checked = opts.showFed;
+}
+
+function toggleEd(id) {
+  document.getElementById('edh'+id).classList.toggle('open');
+  document.getElementById('edb'+id).classList.toggle('hidden');
+}
+function esc(v) { return (v||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+function updMF(id,f,v) { const s=getState(),m=s.matches.find(x=>x.id===id); if(m){m[f]=v;setState(s);toast('Saved ✓');} }
+function updTeam(id,team,f,v) { const s=getState(),m=s.matches.find(x=>x.id===id);
+  if(m){ (team==='A'?m.teamA:m.teamB)[f]=v; setState(s); toast('Saved ✓'); } }
+function updBoard(id,idx,pl,f,v) { const s=getState(),m=s.matches.find(x=>x.id===id);
+  if(m&&m.boards[idx]){ m.boards[idx][pl][f]=v; setState(s); toast('Saved ✓'); } }
+function updNumBoards(id,n) { const s=getState(),m=s.matches.find(x=>x.id===id);
+  if(m){ m.numBoards=n; ensureBoards(m); setState(s); renderAdmin();
+    document.getElementById('edb'+id).classList.remove('hidden');
+    document.getElementById('edh'+id).classList.add('open');
+    document.getElementById('ed'+id).scrollIntoView({behavior:'smooth',block:'nearest'}); } }
+function clearResults(id) { if(!confirm('Clear results for this match?')) return;
+  const s=getState(),m=s.matches.find(x=>x.id===id);
+  if(m){ m.boards.forEach(b=>b.result=null); setState(s); toast('Results cleared'); } }
+function resetAll() { if(!confirm('Reset ALL data? Cannot be undone.')) return;
+  setState(seed()); renderAdmin(); toast('All data reset'); }
+function exportJSON() {
+  const blob=new Blob([JSON.stringify(getState(),null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='fide_wrbt2026.json'; a.click(); }
+function importJSON(e) {
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader(); r.onload=ev=>{
+    try { setState(JSON.parse(ev.target.result)); renderAdmin(); toast('Imported ✓'); }
+    catch(_){ alert('Invalid JSON file.'); } };
+  r.readAsText(f); }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   CHESS-RESULTS.COM LIVE SYNC
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+function loadRound() {
+  // Load a new round: fetch Excel, clear old results first
+  const roundEl = document.getElementById('cr-round');
+  const round = parseInt(roundEl ? roundEl.value : '1') || 1;
+  const state = getState();
+  // Clear all results (new round = fresh start)
+  state.matches.forEach(m => m.boards.forEach(b => b.result = null));
+  // Store active round
+  state.activeRound = round;
+  setState(state);
+  fetchAndSync();
+}
+
+function toggleCRPanel() {
+  // kept for compatibility — panel is now always visible
+}
+
+function buildBoardPairingsUrl(inputUrl, round) {
+  try {
+    const m = inputUrl.match(/tnr(\d+)/i);
+    if (!m) return null;
+    // Direct Excel download URL — most reliable, same format as manual import
+    return `https://chess-results.com/tnr${m[1]}.aspx?lan=1&zeilen=0&art=3&rd=${round}&turdet=YES&flag=30&prt=4&excel=2010`;
+  } catch(e) { return null; }
+}
+
+function setCRStatus(msg, color) {
+  const el = document.getElementById('cr-status');
+  if (el) { el.textContent = msg; el.style.color = color || '#888'; }
+}
+
+function parseBoardPairingsHTML(pageHtml) {
+  const matchList = [];
+  let cur = null;
+
+  const TITLES = ['GM','WGM','IM','WIM','FM','WFM','CM','WCM','NM','AGM','ACM'];
+  function isTitle(s) { return TITLES.includes((s||'').trim().toUpperCase()); }
+
+  function normRes(s) {
+    if (!s) return null;
+    s = s.trim().replace(/\s+/g,'');
+    if (/^1-0$|^1\u20130$/.test(s))                return '1-0';
+    if (/^0-1$|^0\u20131$/.test(s))                return '0-1';
+    if (/1\/2|\u00bd/.test(s))                     return '1/2';
+    if (/^1\s*[-\u2013]\s*0$/.test(s))            return '1-0';
+    if (/^0\s*[-\u2013]\s*1$/.test(s))            return '0-1';
+    return null;
+  }
+
+  const trRe = /<tr[^>]*>([\s\S]*?)<\/tr>/gi;
+  const tdRe = /<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi;
+  let trm;
+  while ((trm = trRe.exec(pageHtml)) !== null) {
+    const cells = [];
+    let tdm;
+    const re2 = new RegExp(tdRe.source, 'gi');
+    while ((tdm = re2.exec(trm[1])) !== null) {
+      const txt = tdm[1]
+        .replace(/<[^>]+>/g,'')
+        .replace(/&amp;/g,'&').replace(/&nbsp;/g,' ')
+        .replace(/&#\d+;/g,'').replace(/&[a-z]+;/g,'')
+        .trim();
+      if (txt) cells.push(txt);
+    }
+    if (cells.length < 2) continue;
+    const c0 = cells[0];
+
+    if (c0 === 'Bo.' && cells.length >= 7) {
+      if (cur) matchList.push(cur);
+      cur = {
+        teamA: { seed: cells[1]||'', name: cells[2]||'' },
+        teamB: { seed: cells[5]||'', name: cells[6]||'' },
+        boards: []
+      };
+    } else if (cur && /^\d+\.\d+$/.test(c0)) {
+      let sepIdx = -1;
+      for (let i = 1; i < cells.length; i++) {
+        if (cells[i] === '-') { sepIdx = i; break; }
+      }
+      if (sepIdx === -1) continue;
+
+      const L = cells.slice(1, sepIdx);
+      const R = cells.slice(sepIdx + 1);
+
+      let titleA='', nameA='', ratingA='';
+      let titleB='', nameB='', ratingB='', result=null;
+
+      let li = 0;
+      if (L[li] && isTitle(L[li])) titleA = L[li++].toUpperCase();
+      nameA   = L[li++] || '';
+      ratingA = L[li]   || '';
+
+      let ri = 0;
+      if (R[ri] && isTitle(R[ri])) titleB = R[ri++].toUpperCase();
+      nameB   = R[ri++] || '';
+      ratingB = R[ri++] || '';
+      // result is last remaining cell(s)
+      for (let k = ri; k < R.length; k++) {
+        const r = normRes(R[k]);
+        if (r) { result = r; break; }
+      }
+
+      cur.boards.push({
+        boardNum: cur.boards.length + 1,
+        playerA: { title:titleA, name:nameA, rating:ratingA },
+        playerB: { title:titleB, name:nameB, rating:ratingB },
+        result
+      });
+    }
+  }
+  if (cur) matchList.push(cur);
+  return matchList;
+}
+
+function applyCRData(parsed) {
+  if (!parsed || !parsed.length) {
+    setCRStatus('⚠ No matches parsed — check URL & round', '#c0392b');
+    return 0;
+  }
+  const state = getState();
+  let updated = 0;
+  parsed.forEach((pm, idx) => {
+    if (idx >= state.matches.length) return;
+    const m = state.matches[idx];
+    if (pm.teamA.name) m.teamA.name = pm.teamA.name;
+    if (pm.teamA.seed) m.teamA.seed = pm.teamA.seed;
+    if (pm.teamB.name) m.teamB.name = pm.teamB.name;
+    if (pm.teamB.seed) m.teamB.seed = pm.teamB.seed;
+    m.numBoards = pm.boards.length || m.numBoards;
+    ensureBoards(m);
+    pm.boards.forEach((pb, i) => {
+      if (i >= m.boards.length) return;
+      const b = m.boards[i];
+      if (pb.playerA.name) { b.playerA.name=pb.playerA.name; b.playerA.title=pb.playerA.title; b.playerA.rating=pb.playerA.rating; }
+      if (pb.playerB.name) { b.playerB.name=pb.playerB.name; b.playerB.title=pb.playerB.title; b.playerB.rating=pb.playerB.rating; }
+      if (pb.result !== null) b.result = pb.result;
+    });
+    updated++;
+  });
+  setState(state);
+  return updated;
+}
+
+async function fetchAndSync() {
+  const urlEl   = document.getElementById('cr-url');
+  const roundEl = document.getElementById('cr-round');
+  if (!urlEl) return false;
+  const inputUrl = urlEl.value.trim();
+  if (!inputUrl) { setCRStatus('⚠ Enter a URL first', '#c0392b'); return false; }
+  const round = parseInt(roundEl ? roundEl.value : '1') || 1;
+  const excelUrl = buildBoardPairingsUrl(inputUrl, round);
+  if (!excelUrl) { setCRStatus('⚠ Could not extract tournament ID from URL', '#c0392b'); return false; }
+
+  // Auto-clear results if round changed since last sync
+  const state0 = getState();
+  if (state0.activeRound && state0.activeRound !== round) {
+    state0.matches.forEach(m => m.boards.forEach(b => b.result = null));
+    state0.activeRound = round;
+    setState(state0);
+  }
+
+  setCRStatus('⟳ Fetching Excel…', '#1a7abf');
+  const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(excelUrl);
+  try {
+    if (typeof XLSX === 'undefined') throw new Error('SheetJS not loaded');
+    const resp = await fetch(proxyUrl, { signal: AbortSignal.timeout(30000) });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const arrayBuffer = await resp.arrayBuffer();
+    if (!arrayBuffer || arrayBuffer.byteLength < 100) throw new Error('Empty or invalid Excel response');
+
+    const wb = XLSX.read(arrayBuffer, {type:'array'});
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:null});
+
+    const state = getState();
+    let matchIdx = 0;
+    let curBoards = [];
+    let curMatchRow = null;
+
+    function commitMatch() {
+      if (!curMatchRow || matchIdx >= state.matches.length) return;
+      const m = state.matches[matchIdx];
+      m.teamA.seed = String(curMatchRow[1]||'');
+      m.teamA.name = String(curMatchRow[2]||'');
+      m.teamB.seed = String(curMatchRow[5]||'');
+      m.teamB.name = String(curMatchRow[6]||'');
+      m.numBoards  = curBoards.length || m.numBoards;
+      ensureBoards(m);
+      curBoards.forEach((bd,i)=>{
+        if (i >= m.boards.length) return;
+        const b = m.boards[i];
+        const pA = stripColor(bd[2]); const pB = stripColor(bd[6]);
+        b.playerA.title  = bd[1]||'';
+        b.playerA.name   = pA.clean;
+        b.playerA.color  = pA.color;
+        b.playerA.rating = bd[3]&&bd[3]!==0 ? String(bd[3]) : '';
+        b.playerB.title  = bd[5]||'';
+        b.playerB.name   = pB.clean;
+        b.playerB.color  = pB.color;
+        b.playerB.rating = bd[7]&&bd[7]!==0 ? String(bd[7]) : '';
+        b.result         = normResult(bd[8]);
+      });
+      matchIdx++;
+      curBoards = [];
+      curMatchRow = null;
+    }
+
+    for (const row of rows) {
+      if (!row || !row[0]) continue;
+      const c0 = String(row[0]).trim();
+      if (c0 === 'Bo.') { commitMatch(); curMatchRow = row; curBoards = []; }
+      else if (/^\d+\/\d+$/.test(c0)) { if (curMatchRow) curBoards.push(row); }
+    }
+    commitMatch();
+
+    setState(state);
+    const now = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    const savedUrl = inputUrl, savedRound = round;
+    const openEds = [...document.querySelectorAll('.ed-head.open')].map(e => e.id.replace('edh',''));
+    renderAdmin();
+    const panel = document.getElementById('crPanel');
+    if (panel) {
+      panel.style.display = 'block';
+      const u = document.getElementById('cr-url');   if (u) u.value = savedUrl;
+      const r = document.getElementById('cr-round'); if (r) r.value = savedRound;
+    }
+    setCRStatus('✓ ' + matchIdx + ' matches synced · ' + now, '#27ae60');
+    openEds.forEach(id => {
+      const h = document.getElementById('edh'+id), b = document.getElementById('edb'+id);
+      if (h && b) { h.classList.add('open'); b.classList.remove('hidden'); }
+    });
+    toast('✓ Synced ' + matchIdx + ' matches from chess-results.com (Excel)');
+    return true;
+  } catch(err) {
+    setCRStatus('✗ ' + err.message, '#c0392b');
+    return false;
+  }
+}
+function syncCROnce() { fetchAndSync(); }
+
+let _crInterval = null;
+function startCRSync() {
+  stopCRSync();
+  fetchAndSync();
+  _crInterval = setInterval(fetchAndSync, 60000);
+  toast('Auto-sync started (every 60s)');
+}
+function stopCRSync() {
+  if (_crInterval) { clearInterval(_crInterval); _crInterval = null; }
+  setCRStatus('■ Stopped', '#888');
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   EXCEL IMPORT (chess-results.com format)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function normResult(r) {
+  if (!r || r==='-') return null;
+  const s=String(r).replace(/\s/g,'');
+  if (s==='1-0'||s==='1–0') return '1-0';
+  if (s==='0-1'||s==='0–1') return '0-1';
+  if (s.includes('½')||s==='1/2-1/2') return '1/2';
+  return null;
+}
+function stripColor(name) {
+  // "Firouzja, Alireza (w)" → { clean:"Firouzja, Alireza", color:"w" }
+  if (!name) return { clean:'', color:'' };
+  const m=String(name).match(/^(.*?)\s*\(([wb])\)\s*$/);
+  return m ? { clean:m[1].trim(), color:m[2] } : { clean:String(name).trim(), color:'' };
+}
+
+function importExcel(evt) {
+  if (typeof XLSX === 'undefined') { alert('SheetJS library not loaded. Please check internet connection.'); return; }
+  const file=evt.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try {
+      const wb=XLSX.read(e.target.result, {type:'array'});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const rows=XLSX.utils.sheet_to_json(ws, {header:1, defval:null});
+
+      const state=getState();
+      // Reset all matches to blank player data (keep existing team/config or overwrite)
+      state.matches.forEach(m=>{ m.boards.forEach(b=>{ b.result=null; }); });
+
+      let matchIdx=0; // which match slot we're filling (0-based)
+      let curBoards=[];
+      let curMatchRow=null;
+
+      function commitMatch() {
+        if (!curMatchRow || matchIdx >= state.matches.length) return;
+        const m=state.matches[matchIdx];
+        // Parse match header: [Bo., seedA, nameA, Rtg, -, seedB, nameB, Rtg, score]
+        m.teamA.seed = String(curMatchRow[1]||'');
+        m.teamA.name = String(curMatchRow[2]||'');
+        m.teamB.seed = String(curMatchRow[5]||'');
+        m.teamB.name = String(curMatchRow[6]||'');
+        m.numBoards  = curBoards.length || m.numBoards;
+        ensureBoards(m);
+        curBoards.forEach((bd,i)=>{
+          if (i >= m.boards.length) return;
+          const b=m.boards[i];
+          const pA=stripColor(bd[2]); const pB=stripColor(bd[6]);
+          b.playerA.title  = bd[1]||'';
+          b.playerA.name   = pA.clean;
+          b.playerA.color  = pA.color;
+          b.playerA.rating = bd[3]&&bd[3]!==0 ? String(bd[3]) : '';
+          b.playerB.title  = bd[5]||'';
+          b.playerB.name   = pB.clean;
+          b.playerB.color  = pB.color;
+          b.playerB.rating = bd[7]&&bd[7]!==0 ? String(bd[7]) : '';
+          b.result         = normResult(bd[8]);
+        });
+        matchIdx++;
+        curBoards=[];
+        curMatchRow=null;
+      }
+
+      for (const row of rows) {
+        if (!row || !row[0]) continue;
+        const c0=String(row[0]).trim();
+        // Match header row: first column is "Bo."
+        if (c0==='Bo.') {
+          commitMatch();
+          curMatchRow=row;
+          curBoards=[];
+        }
+        // Board row: first column looks like "1/1", "2/3" etc.
+        else if (/^\d+\/\d+$/.test(c0)) {
+          if (curMatchRow) curBoards.push(row);
+        }
+      }
+      commitMatch(); // commit last match
+
+      setState(state);
+      renderAdmin();
+      toast(`✓ Imported ${matchIdx} matches from Excel`);
+    } catch(err) {
+      console.error(err);
+      alert('Import failed: '+err.message);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+  evt.target.value=''; // reset so same file can be re-imported
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   INPUT SCREEN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function renderInput(mid) {
+  const s=getState(), m=s.matches.find(x=>x.id===mid);
+  if (!m) { document.getElementById('app').innerHTML=header()+'<div style="padding:40px;text-align:center">Match not found</div>'; return; }
+  const {a,b}=calcScore(m);
+  const tA=m.teamA.name||'Team A', tB=m.teamB.name||'Team B';
+
+  const boards=m.boards.map((bd,i)=>{
+    const r=bd.result;
+    const pA=bd.playerA.name||`Board ${i+1} White`;
+    const pB=bd.playerB.name||`Board ${i+1} Black`;
+    const mA=[bd.playerA.fed,bd.playerA.rating].filter(Boolean).join(' · ');
+    const mB=[bd.playerB.fed,bd.playerB.rating].filter(Boolean).join(' · ');
+    return `<div class="board-card" id="bc${i}">
+      <div class="bc-top">
+        <span class="bc-badge">Board ${bd.boardNum}</span>
+        <span class="bc-result-show ${r?'set':'none'}">${r?resLabel(r):'–'}</span>
+      </div>
+      <div class="bc-players">
+        <div class="bc-player">
+          ${bd.playerA.title?`<span class="ptitle">${bd.playerA.title}</span>`:''}
+          <div class="pname">${esc(pA)}</div>
+          ${mA?`<div class="pmeta">${esc(mA)}</div>`:''}
+        </div>
+        <div class="bc-piece">vs</div>
+        <div class="bc-player right">
+          ${bd.playerB.title?`<span class="ptitle">${bd.playerB.title}</span>`:''}
+          <div class="pname">${esc(pB)}</div>
+          ${mB?`<div class="pmeta">${esc(mB)}</div>`:''}
+        </div>
+      </div>
+      <div class="res-btns">
+        <button class="res-btn${r==='1-0'?' on-win':''}" onclick="setRes(${mid},${i},'1-0')">
+          <span class="rv">1 – 0</span>
+          <span class="rl">${esc(pA.split(' ')[0]||pA)} wins</span>
+        </button>
+        <button class="res-btn${r==='1/2'?' on-draw':''}" onclick="setRes(${mid},${i},'1/2')">
+          <span class="rv">½ – ½</span><span class="rl">Draw</span>
+        </button>
+        <button class="res-btn${r==='0-1'?' on-loss':''}" onclick="setRes(${mid},${i},'0-1')">
+          <span class="rv">0 – 1</span>
+          <span class="rl">${esc(pB.split(' ')[0]||pB)} wins</span>
+        </button>
+      </div>
+      ${r?`<div class="bc-clear"><button class="btn btn-danger btn-sm" onclick="setRes(${mid},${i},null)">Clear result</button></div>`:''}
+    </div>`;
+  }).join('');
+
+  document.getElementById('app').innerHTML=`
+    ${header(`
+      <button class="btn btn-ghost btn-sm" onclick="goSoft('home')">← Home</button>
+      <a href="?s=display&m=${mid}" target="_blank" class="btn btn-primary btn-sm">Display</a>
+    `)}
+    <div class="input-wrap">
+      <div class="match-hdr-card">
+        <div class="match-hdr-label">Match ${m.matchNumber} · Table ${m.tableNumber} · ${m.numBoards} Boards</div>
+        <div class="match-hdr-vs">
+          <span>${esc(tA)}</span><span class="vs-pill">VS</span><span>${esc(tB)}</span>
+        </div>
+      </div>
+      <div class="score-bar">
+        <div class="sc-team"><div class="sc-name">${esc(tA)}</div>
+          <div class="sc-num${a>b?' lead':''}">${fmt(a)}</div></div>
+        <div class="sc-sep">–</div>
+        <div class="sc-team"><div class="sc-name">${esc(tB)}</div>
+          <div class="sc-num${b>a?' lead':''}">${fmt(b)}</div></div>
+      </div>
+      ${boards}
+    </div>`;
+}
+
+function setRes(mid,idx,result) {
+  const s=getState(),m=s.matches.find(x=>x.id===mid); if(!m) return;
+  m.boards[idx].result=result; setState(s);
+  renderInput(mid);
+  const card=document.getElementById('bc'+idx);
+  if (card&&result) { card.classList.remove('result-flash'); void card.offsetWidth; card.classList.add('result-flash'); }
+  toast(result?`Board ${idx+1}: ${resLabel(result)}`:'Result cleared');
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   DISPLAY SCREEN (TV) — Pairing Slip Style
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function renderDisplay(mid) {
+  const s=getState(), m=s.matches.find(x=>x.id===mid);
+  if (!m) { document.getElementById('app').innerHTML='<div style="padding:40px;text-align:center">Match not found</div>'; return; }
+  const {a,b}=calcScore(m);
+  const tA=m.teamA.name||'Team A', tB=m.teamB.name||'Team B';
+
+  // Board rows — pairing slip table format
+  const dopts=getDisplayOpts();
+  // Build grid columns dynamically: [title?] name [rtg?] | result | [title?] name [rtg?]
+  const colT = dopts.showTitle   ? '52px ' : '';
+  const colR = dopts.showRating  ? ' 56px' : '';
+  const slipCols = `${colT}1fr${colR} 100px ${colT}1fr${colR}`;
+  const boardRows=m.boards.map((bd,i)=>{
+    const r=bd.result;
+    const pA=bd.playerA.name||`Board ${i+1} White`;
+    const pB=bd.playerB.name||`Board ${i+1} Black`;
+    const rA=bd.playerA.rating; const rB=bd.playerB.rating;
+    const fA=bd.playerA.fed;    const fB=bd.playerB.fed;
+    const tA2=dopts.showTitle ? bd.playerA.title : '';
+    const tB2=dopts.showTitle ? bd.playerB.title : '';
+    const showRtgA = dopts.showRating && rA && rA!=='0';
+    const showRtgB = dopts.showRating && rB && rB!=='0';
+    const nameA = dopts.showFed && fA ? `${esc(pA)} <span style="font-size:0.75em;opacity:.6">${esc(fA)}</span>` : esc(pA);
+    const nameB = dopts.showFed && fB ? `${esc(pB)} <span style="font-size:0.75em;opacity:.6">${esc(fB)}</span>` : esc(pB);
+    const rc=resCSS(r);
+    return `<div class="slip-row${r?' has-result':''}" id="sr${i}">
+      ${dopts.showTitle ? `<div class="slip-title${tA2?'':' empty'}">${tA2||'–'}</div>` : ''}
+      <div class="slip-name">${nameA}</div>
+      ${dopts.showRating ? `<div class="slip-rtg${!showRtgA?' zero':''}">${showRtgA?rA:''}</div>` : ''}
+      <div class="slip-result-cell">
+        <span class="slip-result ${rc}">${r?resLabel(r):'· · ·'}</span>
+      </div>
+      ${dopts.showTitle ? `<div class="slip-title${tB2?'':' empty'}">${tB2||'–'}</div>` : ''}
+      <div class="slip-name slip-name-b">${nameB}</div>
+      ${dopts.showRating ? `<div class="slip-rtg${!showRtgB?' zero':''}">${showRtgB?rB:''}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  const now=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+
+  document.getElementById('app').innerHTML=`
+    <div class="disp-screen">
+      <div class="glow-tr"></div>
+      <div class="glow-bl"></div>
+
+      <!-- Tournament banner -->
+      <div class="disp-banner">
+        <div class="disp-back">
+          <button class="btn btn-ghost btn-sm" onclick="goSoft('home')">← Back</button>
+        </div>
+        <div class="disp-banner-center">
+          <div class="disp-banner-text">
+            
+          </div>
+        </div>
+        <div style="flex-shrink:0;width:70px"></div>
+      </div>
+
+      <!-- Score header -->
+      <div class="disp-score-header">
+        <div class="disp-matchinfo">
+          <div class="disp-meta-item"><div class="disp-meta-label">Match</div><div class="disp-meta-num">${m.matchNumber}</div></div>
+          <div class="disp-meta-item"><div class="disp-meta-label">Table</div><div class="disp-meta-num">${m.tableNumber}</div></div>
+        </div>
+        <div class="disp-teams-row">
+          <div class="disp-team-block">
+            ${m.teamA.seed?`<div class="disp-team-seed">#${m.teamA.seed}</div>`:''}
+            <div class="disp-team-name">${esc(tA)}</div>
+          </div>
+          <div class="disp-score-box">
+            <div class="disp-score-nums">
+              <div class="disp-score-a${a>b?' lead':''}">${fmt(a)}</div>
+              <div class="disp-score-colon">:</div>
+              <div class="disp-score-b${b>a?' lead':''}">${fmt(b)}</div>
+            </div>
+          </div>
+          <div class="disp-team-block right">
+            ${m.teamB.seed?`<div class="disp-team-seed">#${m.teamB.seed}</div>`:''}
+            <div class="disp-team-name">${esc(tB)}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pairing slip board table -->
+      <div class="disp-slip" style="--slip-cols:${slipCols}">
+        ${boardRows}
+      </div>
+
+      <div class="disp-footer">
+        <span class="live-badge"><span class="live-dot"></span>&nbsp;Live</span>
+        <span id="disp-clock">${now}</span>
+        <span>FIDE · Hong Kong 2026</span>
+      </div>
+    </div>`;
+
+  clearInterval(window._clockTick);
+  window._clockTick=setInterval(()=>{
+    const el=document.getElementById('disp-clock');
+    if (el) el.textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  },10000);
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   LIVE SYNC (same browser, cross-tab)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+window.addEventListener('storage',e=>{
+  if (e.key!==PING) return;
+  const {screen,mid}=params();
+  if      (screen==='display') renderDisplay(mid);
+  else if (screen==='input')   renderInput(mid);
+  else if (screen==='home')    renderHome();
+});
+
+// Fallback poll every 4s on display screen
+let _pollId;
+function startPoll(mid){ clearInterval(_pollId); _pollId=setInterval(()=>renderDisplay(mid),4000); }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   ROUTER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function init() {
+  clearInterval(_pollId);
+  const {screen,mid}=params();
+  switch(screen){
+    case 'admin':   renderAdmin();               break;
+    case 'input':   renderInput(mid);            break;
+    case 'display': renderDisplay(mid); startPoll(mid); break;
+    default:        renderHome();                break;
+  }
+}
+window.addEventListener('popstate',init);
+document.getElementById('app').style.display='';
+init();
+</script>
+
+
+</body></html>
